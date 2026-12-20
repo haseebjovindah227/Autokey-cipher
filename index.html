@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Autokey Cipher – InfoSec Project</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#5d6475;--ac:#4f46e5;--ac2:#e0e7ff;--bd:#dde1ec;--ok:#047857;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c2e;--tx:#e8eaf3;--mu:#9aa2b8;--ac:#8b93ff;--ac2:#262b4d;--bd:#2c3250;--ok:#34d399;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c2e;--tx:#e8eaf3;--mu:#9aa2b8;--ac:#8b93ff;--ac2:#262b4d;--bd:#2c3250;--ok:#34d399;--bad:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:4px;overflow-x:auto;padding:8px 12px;z-index:5}
+nav a{white-space:nowrap;padding:6px 12px;border-radius:99px;color:var(--mu);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--ac2);color:var(--ac)}
+header{padding:48px 20px 32px;text-align:center;max-width:800px;margin:auto}
+h1{font-size:clamp(28px,6vw,44px);margin:0 0 8px;line-height:1.15}
+h1 span{color:var(--ac)}
+header p{color:var(--mu);margin:0}
+main{max-width:860px;margin:auto;padding:0 16px 60px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;margin:18px 0}
+h2{margin:0 0 12px;font-size:22px}
+h3{margin:18px 0 6px;font-size:17px}
+code,.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--ac2);padding:1px 6px;border-radius:5px;font-size:.9em}
+.box{background:var(--ac2);border-radius:10px;padding:12px 14px;margin:10px 0}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,textarea,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+button{background:var(--ac);color:#fff;border:0;cursor:pointer;font-weight:600}
+button.s{background:var(--ac2);color:var(--ac)}
+.out{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px dashed var(--bd);word-break:break-all;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+td,th{border:1px solid var(--bd);padding:4px 8px;text-align:center}
+th{text-align:left;color:var(--mu);font-weight:500;font-family:system-ui,sans-serif}
+.bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:10px}
+.bars div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:1px;position:relative}
+.bars div i{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-style:normal;color:var(--mu)}
+.lab{margin-bottom:22px}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+li{margin:5px 0}
+details{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<nav><a href="#how">Algorithm</a><a href="#tool">Try it</a><a href="#limits">Limitations</a><a href="#attacks">Attacks</a><a href="#defence">Countermeasures</a><a href="#uses">Real-life use</a><a href="#viva">Viva Q&amp;A</a></nav>
+<header>
+<h1><span>Autokey</span> Cipher</h1>
+<p>InfoSec Project · A polyalphabetic cipher in which the message itself becomes part of the key</p>
+</header>
+<main>
+
+<section id="how">
+<h2>1. How the algorithm works</h2>
+<p>The Autokey cipher was improved by Blaise de Vigenère (1586) to fix the repeating-key weakness of the Vigenère cipher. You start with a short <b>priming key</b>, then append the plaintext (or ciphertext) to it. So the key never repeats.</p>
+<div class="box"><b>Formulas</b> (A=0 … Z=25)<br>
+Encrypt: <code>C<sub>i</sub> = (P<sub>i</sub> + K<sub>i</sub>) mod 26</code><br>
+Decrypt: <code>P<sub>i</sub> = (C<sub>i</sub> − K<sub>i</sub>) mod 26</code><br>
+Keystream (plaintext-autokey): <code>K = key ‖ P<sub>0</sub> P<sub>1</sub> P<sub>2</sub> …</code></div>
+<h3>Worked example</h3>
+<p>Key = <code>QUEENLY</code>, Plaintext = <code>ATTACKATDAWN</code></p>
+<div class="scroll"><table>
+<tr><th>Plain</th><td>A</td><td>T</td><td>T</td><td>A</td><td>C</td><td>K</td><td>A</td><td>T</td><td>D</td><td>A</td><td>W</td><td>N</td></tr>
+<tr><th>Key</th><td>Q</td><td>U</td><td>E</td><td>E</td><td>N</td><td>L</td><td>Y</td><td>A</td><td>T</td><td>T</td><td>A</td><td>C</td></tr>
+<tr><th>Cipher</th><td>Q</td><td>N</td><td>X</td><td>E</td><td>P</td><td>V</td><td>Y</td><td>T</td><td>W</td><td>T</td><td>W</td><td>P</td></tr>
+</table></div>
+<h3>Variants (so two students can pick different ones)</h3>
+<ul><li><b>Plaintext-autokey</b> (classic): keystream = key + plaintext.</li>
+<li><b>Ciphertext-autokey</b>: keystream = key + ciphertext. It is self-synchronizing: a lost character only corrupts a few characters after it.</li></ul>
+<p>Both variants are in the tool below.</p>
+</section>
+
+<section id="tool">
+<h2>2. Live Encrypt / Decrypt tool</h2>
+<label>Text</label><textarea id="txt">ATTACK AT DAWN</textarea>
+<div class="row"><div><label>Priming key (letters only)</label><input id="key" value="QUEENLY"></div>
+<div><label>Variant</label><select id="mode"><option value="p">Plaintext-autokey</option><option value="c">Ciphertext-autokey</option></select></div></div>
+<div class="row" style="margin-top:12px"><button onclick="run(1)">Encrypt</button><button class="s" onclick="run(0)">Decrypt</button></div>
+<div class="out" id="res">Result will appear here</div>
+<div class="scroll" id="steps"></div>
+<h3>Letter frequency of the result</h3>
+<p style="color:var(--mu);font-size:14px;margin:0">Compare with English: E, T, A dominate. Autokey flattens this pattern, so simple frequency analysis fails.</p>
+<div class="bars lab" id="bars"></div>
+</section>
+
+<section id="limits">
+<h2>3. Limitations and drawbacks</h2>
+<ul>
+<li><b>Key leaks plaintext:</b> in plaintext-autokey, the keystream (after the first few letters) <i>is</i> the plaintext, so any guessed word exposes more text.</li>
+<li><b>Short priming key:</b> only the first <code>L</code> letters are secret. A small key is easy to brute-force.</li>
+<li><b>Error propagation:</b> one wrong plaintext letter corrupts later decryption (plaintext variant).</li>
+<li><b>Language statistics:</b> keystream is English text, so pairs of English letters (e.g. E+E, T+H) leave statistical traces.</li>
+<li><b>No integrity or authentication:</b> an attacker can modify ciphertext unnoticed.</li>
+<li><b>Only letters</b> are encrypted. Spaces and punctuation are dropped or revealed.</li>
+</ul>
+</section>
+
+<section id="attacks">
+<h2>4. Attacks on Autokey</h2>
+<ul>
+<li><b>Brute force:</b> try every priming key. A key of length L has 26<sup>L</sup> options, so it is easy when L is small.</li>
+<li><b>Frequency analysis:</b> weak against Autokey (flat distribution) but still works after splitting by key length or on long texts.</li>
+<li><b>Known-plaintext attack:</b> if the attacker knows any plaintext piece, <code>K = C − P</code> reveals the key part and the next plaintext.</li>
+<li><b>Probable-word (crib dragging):</b> slide a likely word (THE, ATTACK) across the ciphertext. The result at the right place shows readable text.</li>
+<li><b>Dictionary attack on the key:</b> a short, real-word priming key is tried first.</li>
+</ul>
+
+<h3>Demo A – Brute force (key length 1)</h3>
+<p style="color:var(--mu);font-size:14px;margin:0">Paste a ciphertext made with a 1-letter key (plaintext variant). All 26 keys are tried and the most English-looking ones are highlighted.</p>
+<textarea id="bfc">DWOCKGEHGEOQ</textarea>
+<button style="margin-top:8px" onclick="bf()">Run brute force</button>
+<div class="scroll" id="bfo"></div>
+
+<h3>Demo B – Crib dragging (probable word)</h3>
+<p style="color:var(--mu);font-size:14px;margin:0">Enter ciphertext (plaintext variant) and a guessed word. For each position we compute <code>C − crib</code>. If the guess is right, readable plaintext appears there (shifted by the key length).</p>
+<label>Ciphertext</label><input id="cc" value="QNXEPVYTWTWP">
+<label>Crib (guessed word)</label><input id="crib" value="ATTACK">
+<button style="margin-top:8px" onclick="crb()">Drag crib</button>
+<div class="scroll" id="cbo"></div>
+</section>
+
+<section id="defence">
+<h2>5. Countermeasures</h2>
+<ul>
+<li>Use a <b>long, random priming key</b> (not a dictionary word) to make brute force impractical.</li>
+<li>Never send guessable headers or standard phrases at the start of messages (they give cribs).</li>
+<li>Compress or pad the message to remove predictable language patterns.</li>
+<li>Add a MAC (e.g. HMAC) for integrity and authentication.</li>
+<li>For real security, use modern ciphers like <b>AES-GCM</b> or <b>ChaCha20-Poly1305</b> instead of classical ciphers.</li>
+<li>Change keys often and never reuse a key with different messages.</li>
+</ul>
+</section>
+
+<section id="uses">
+<h2>6. Real-life applications</h2>
+<ul>
+<li><b>Historical:</b> used in the 16th–19th centuries for diplomatic and military messages. The first form of "autokey" appeared with Girolamo Cardano and was refined by Vigenère.</li>
+<li><b>Education:</b> a standard example when teaching polyalphabetic ciphers, stream ciphers and cryptanalysis.</li>
+<li><b>CTFs and puzzles:</b> a common challenge in security competitions, geocaching and escape rooms.</li>
+<li><b>Concept in modern crypto:</b> the ciphertext-autokey idea is the ancestor of <b>self-synchronizing stream ciphers</b> and works like <b>CFB mode</b> in block ciphers, where earlier ciphertext feeds the next encryption.</li>
+<li><b>Not used</b> for protecting real data today. It is for learning only.</li>
+</ul>
+</section>
+
+<section id="viva">
+<h2>7. Viva questions</h2>
+<details><summary>What is the difference between Vigenère and Autokey?</summary>Vigenère repeats the key; Autokey extends the key with the message, so it does not repeat. This removes Kasiski/IC attacks that find the key length.</details>
+<details><summary>Is Autokey secure?</summary>No. It is better than Vigenère but still breakable with known plaintext, crib dragging or brute force on short keys.</details>
+<details><summary>Which type of cipher is it?</summary>A symmetric, polyalphabetic substitution cipher that behaves like a stream cipher.</details>
+<details><summary>What is the key space?</summary>26<sup>L</sup> for a priming key of length L (e.g. 26<sup>7</sup> ≈ 8 billion for 7 letters).</details>
+<details><summary>What happens if there is an error in decryption?</summary>In the plaintext variant the error spreads to later letters. In the ciphertext variant it affects only about L characters (self-synchronizing).</details>
+</section>
+
+</main>
+<footer>Built for the InfoSec project · Autokey Cipher</footer>
+
+<script>
+const A=65,$=id=>document.getElementById(id);
+const clean=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+function crypt(text,key,mode,enc){
+  key=clean(key);if(!key)return null;
+  const rows=[];let out='',ks=key.split(''),j=0,P=[],C=[];
+  for(const ch of text.toUpperCase()){
+    if(ch<'A'||ch>'Z'){out+=ch;continue}
+    const k=ks[j].charCodeAt(0)-A,x=ch.charCodeAt(0)-A;
+    const y=enc?(x+k)%26:(x-k+26)%26;
+    const r=String.fromCharCode(y+A);out+=r;
+    const p=enc?ch:r,c=enc?r:ch;
+    ks.push(mode==='p'?p:c);
+    rows.push([p,String.fromCharCode(k+A),c]);j++;
+  }
+  return{out,rows};
+}
+function run(enc){
+  const r=crypt($('txt').value,$('key').value,$('mode').value,enc);
+  if(!r){$('res').textContent='Please enter a key (letters).';return}
+  $('res').textContent=r.out;
+  let h='<table>';
+  ['Plain','Key','Cipher'].forEach((n,i)=>{h+='<tr><th>'+n+'</th>'+r.rows.map(x=>'<td>'+x[i]+'</td>').join('')+'</tr>'});
+  $('steps').innerHTML=h+'</table>';
+  freq(r.out);
+}
+function freq(s){
+  s=clean(s);const f=Array(26).fill(0);for(const c of s)f[c.charCodeAt(0)-A]++;
+  const m=Math.max(1,...f);
+  $('bars').innerHTML=f.map((v,i)=>'<div style="height:'+(v/m*100)+'%" title="'+String.fromCharCode(A+i)+': '+v+'"><i>'+String.fromCharCode(A+i)+'</i></div>').join('');
+}
+const BG='TH HE IN ER AN RE ON AT EN ND TI ES OR TE OF ED IS IT AL AR ST TO NT NG SE HA AS OU IO LE VE CO ME DE HI RI RO IC NE EA RA CE'.split(' ');
+const score=s=>{let n=0;for(let i=0;i<s.length-1;i++)if(BG.includes(s.substr(i,2)))n++;return n};
+function bf(){
+  const c=clean($('bfc').value);if(!c)return;
+  const res=[];
+  for(let k=0;k<26;k++){
+    let p='',prev=k;
+    for(const ch of c){const y=(ch.charCodeAt(0)-A-prev+26)%26;p+=String.fromCharCode(y+A);prev=y}
+    res.push([String.fromCharCode(A+k),p,score(p)]);
+  }
+  const best=Math.max(...res.map(r=>r[2]));
+  $('bfo').innerHTML='<table><tr><th>Key</th><th>Decryption</th><th>Score</th></tr>'+res.map(r=>'<tr'+(r[2]===best?' style="background:var(--ac2)"':'')+'><td>'+r[0]+'</td><td style="text-align:left">'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table>';
+}
+function crb(){
+  const c=clean($('cc').value),w=clean($('crib').value);
+  if(!c||!w||w.length>c.length)return;
+  const rows=[];
+  for(let i=0;i<=c.length-w.length;i++){
+    let d='';
+    for(let t=0;t<w.length;t++)d+=String.fromCharCode((c.charCodeAt(i+t)-w.charCodeAt(t)+26)%26+A);
+    rows.push([i,d,score(d)]);
+  }
+  const best=Math.max(...rows.map(r=>r[2]));
+  $('cbo').innerHTML='<table><tr><th>Position</th><th>C − crib</th><th>English score</th></tr>'+rows.map(r=>'<tr'+(r[2]===best&&best>0?' style="background:var(--ac2)"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table><p style="font-size:14px;color:var(--mu)">Highlighted rows look most like English. Readable text at position i reveals plaintext at position i − L (L = key length), which exposes the key.</p>';
+}
+run(1);bf();crb();
+</script>
+</body>
+</html>
